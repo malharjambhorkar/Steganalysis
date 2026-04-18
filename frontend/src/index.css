@@ -1,0 +1,74 @@
+:root {
+  font-family: "Trebuchet MS", "Aptos", "Segoe UI", sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  color: #2e436b;
+  background:
+    radial-gradient(circle at top left, rgba(171, 218, 255, 0.9), transparent 32%),
+    radial-gradient(circle at top right, rgba(227, 236, 255, 0.92), transparent 28%),
+    linear-gradient(180deg, #c8def7 0%, #edf3ff 48%, #d9e9ff 100%);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  --heading: #2c4676;
+  --muted: #587198;
+  --panel-outline: rgba(255, 255, 255, 0.52);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(255, 255, 255, 0.56), transparent 0 42px),
+    radial-gradient(circle at 78% 22%, rgba(255, 255, 255, 0.5), transparent 0 56px),
+    radial-gradient(circle at 26% 78%, rgba(255, 255, 255, 0.38), transparent 0 38px);
+  opacity: 0.85;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  border: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+#root {
+  width: min(1480px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 28px 0 36px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: "Aptos Display", "Trebuchet MS", "Segoe UI", sans-serif;
+  color: var(--heading);
+}
+
+@media (max-width: 720px) {
+  #root {
+    width: min(100% - 20px, 1480px);
+    padding: 18px 0 24px;
+  }
+}
