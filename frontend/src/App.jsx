@@ -5,29 +5,17 @@ const DEFAULT_THRESHOLD = 0.6
 const CONFIDENCE_REFERENCE = 150000
 
 const clamp = (value, min, max) => Math.min(Math.max(value, min), max)
-
 const sigmoid = (value) => 1 / (1 + Math.exp(-value))
 
 const formatBytes = (value) => {
-  if (!value) {
-    return '0 B'
-  }
-
-  if (value < 1024) {
-    return `${value} B`
-  }
-
-  if (value < 1024 * 1024) {
-    return `${(value / 1024).toFixed(1)} KB`
-  }
-
+  if (!value) return '0 B'
+  if (value < 1024) return `${value} B`
+  if (value < 1024 * 1024) return `${(value / 1024).toFixed(1)} KB`
   return `${(value / (1024 * 1024)).toFixed(2)} MB`
 }
 
 const formatPercent = (value, digits = 0) => `${(value * 100).toFixed(digits)}%`
-
 const formatScore = (value) => value.toFixed(2)
-
 const formatDuration = (value) => `${(value / 1000).toFixed(2)} s`
 
 const escapePdfText = (value) =>
@@ -43,10 +31,7 @@ const buildPreviewItems = (files) =>
   }))
 
 const createHistogram = (items, count = 5) => {
-  if (!items.length) {
-    return []
-  }
-
+  if (!items.length) return []
   const maxValue = Math.max(...items.map((item) => item.hiddenData), 1)
   const step = maxValue / count
 
@@ -67,26 +52,14 @@ const createHistogram = (items, count = 5) => {
 }
 
 const classifyRisk = (score) => {
-  if (score < 0.3) {
-    return 'Low'
-  }
-
-  if (score < 0.7) {
-    return 'Medium'
-  }
-
+  if (score < 0.3) return 'Low'
+  if (score < 0.7) return 'Medium'
   return 'High'
 }
 
 const classifyStatus = (hiddenData, score, threshold) => {
-  if (hiddenData <= 0) {
-    return 'clean'
-  }
-
-  if (score > threshold) {
-    return 'high-risk'
-  }
-
+  if (hiddenData <= 0) return 'clean'
+  if (score > threshold) return 'high-risk'
   return 'low-risk-suspicious'
 }
 
@@ -119,26 +92,14 @@ const createContributionSplit = (item) => {
 }
 
 const getEntropyLabel = (entropy) => {
-  if (entropy > 7) {
-    return 'High randomness (suspicious)'
-  }
-
-  if (entropy < 6.5) {
-    return 'Normal'
-  }
-
+  if (entropy > 7) return 'High randomness (suspicious)'
+  if (entropy < 6.5) return 'Normal'
   return 'Elevated'
 }
 
 const getAnomalyLevel = (anomaly) => {
-  if (anomaly < 0.7) {
-    return 'Low'
-  }
-
-  if (anomaly < 1.35) {
-    return 'Medium'
-  }
-
+  if (anomaly < 0.7) return 'Low'
+  if (anomaly < 1.35) return 'Medium'
   return 'High'
 }
 
@@ -174,10 +135,7 @@ const createPdf = (title, lines) => {
   }
 
   lines.forEach((line) => {
-    if (currentY - lineHeight < 60) {
-      flushPage()
-    }
-
+    if (currentY - lineHeight < 60) flushPage()
     currentLines.push(line)
   })
 
@@ -284,9 +242,7 @@ function App() {
   )
 
   const summary = useMemo(() => {
-    if (!results.length) {
-      return null
-    }
+    if (!results.length) return null
 
     const suspicious = results.filter((item) => item.status !== 'clean')
     const clean = results.length - suspicious.length
@@ -347,26 +303,19 @@ function App() {
   }, [results])
 
   const featuredResults = useMemo(() => results.slice(0, 4), [results])
-
   const activeContributionResult = useMemo(
     () => results.find((item) => item.status !== 'clean') || results[0] || null,
     [results],
   )
 
   const contributionChart = useMemo(() => {
-    if (!activeContributionResult) {
-      return null
-    }
+    if (!activeContributionResult) return null
 
     let cursor = 0
     const segments = activeContributionResult.contributions.map((item) => {
       const start = cursor
       cursor += item.value
-      return {
-        ...item,
-        start,
-        end: cursor,
-      }
+      return { ...item, start, end: cursor }
     })
 
     const colors = ['#5ac8ff', '#5f7dff', '#7ee6c7', '#a88dff']
@@ -434,10 +383,7 @@ function App() {
       })
 
       const payload = await response.json()
-
-      if (!response.ok) {
-        throw new Error(payload.error || 'Scan failed. Please try again.')
-      }
+      if (!response.ok) throw new Error(payload.error || 'Scan failed. Please try again.')
 
       setRawResults(payload.files)
       setScanMetrics(payload.summary)
@@ -451,9 +397,7 @@ function App() {
   }
 
   const handleDownloadPdf = () => {
-    if (!summary) {
-      return
-    }
+    if (!summary) return
 
     const lines = [
       `Threshold: ${formatScore(threshold)}`,
@@ -493,28 +437,18 @@ function App() {
           <span className="eyebrow">Steganalysis dashboard</span>
           <h1>Advanced stego detection with score-driven analysis.</h1>
           <p>
-            Upload images, tune the threshold live, inspect algorithm
-            contributions, and export a polished PDF report for review or viva.
+            Upload images, tune the threshold live, inspect algorithm contributions,
+            and export a polished PDF report for review or viva.
           </p>
 
           <div className="hero-actions">
-            <button
-              className="primary-button"
-              type="button"
-              onClick={handleScan}
-              disabled={isScanning}
-            >
+            <button className="primary-button" type="button" onClick={handleScan} disabled={isScanning}>
               {isScanning ? 'Scanning images...' : 'Start Scan'}
             </button>
             <label className="secondary-button" htmlFor="image-upload">
               Add Images
             </label>
-            <button
-              className="secondary-button"
-              type="button"
-              onClick={handleDownloadPdf}
-              disabled={!summary}
-            >
+            <button className="secondary-button" type="button" onClick={handleDownloadPdf} disabled={!summary}>
               Export PDF
             </button>
             <input
@@ -534,7 +468,7 @@ function App() {
                 <h2>Score threshold: {formatScore(threshold)}</h2>
               </div>
               <span className="legend-pill">
-                {`hiddenData > 0 + score > ${formatScore(threshold)} → High Risk`}
+                {`hiddenData > 0 + score > ${formatScore(threshold)} -> High Risk`}
               </span>
             </div>
             <input
@@ -547,9 +481,9 @@ function App() {
               onChange={(event) => setThreshold(Number(event.target.value))}
             />
             <p className="section-copy">
-              Move the slider to recalculate suspicious vs clean classifications
-              dynamically. Hidden data keeps a file suspicious; the threshold
-              decides whether it is low-risk suspicious or high-risk.
+              Move the slider to recalculate suspicious vs clean classifications dynamically.
+              Hidden data keeps a file suspicious; the threshold decides whether it is
+              low-risk suspicious or high-risk.
             </p>
           </div>
 
@@ -609,11 +543,7 @@ function App() {
       </section>
 
       <section className="content-grid">
-        <article
-          className="panel upload-panel"
-          onDrop={handleDrop}
-          onDragOver={handleDragOver}
-        >
+        <article className="panel upload-panel" onDrop={handleDrop} onDragOver={handleDragOver}>
           <div className="section-heading">
             <div>
               <span className="eyebrow">Input queue</span>
@@ -745,15 +675,6 @@ function App() {
                       <div
                         className={`stack-bar stack-${segment.name}`}
                         style={{ width: formatPercent(segment.value) }}
-                        title={
-                          segment.name === 'chiSquare'
-                            ? 'Chi-Square measures statistical irregularities in pixel distributions.'
-                            : segment.name === 'rsAnalysis'
-                              ? 'RS Analysis detects pixel smoothness changes.'
-                              : segment.name === 'spa'
-                                ? 'SPA estimates hidden payload patterns from sample pairs.'
-                                : 'Primary Sets tracks primary-set deviations caused by embedding.'
-                        }
                       ></div>
                     </div>
                   </div>
@@ -779,9 +700,7 @@ function App() {
             {featuredResults.length ? (
               featuredResults.map((result) => (
                 <article className="radar-card" key={`radar-${result.name}`}>
-                  <div
-                    className={`radar-plot ${result.status === 'clean' ? 'is-clean' : 'is-alert'}`}
-                  >
+                  <div className={`radar-plot ${result.status === 'clean' ? 'is-clean' : 'is-alert'}`}>
                     <div className="radar-gridline grid-a"></div>
                     <div className="radar-gridline grid-b"></div>
                     <div
@@ -880,7 +799,7 @@ function App() {
                 </span>
                 <span role="cell">
                   <strong>{formatScore(result.score)}</strong>
-                  <small>{`hidden / size`}</small>
+                  <small>hidden / size</small>
                 </span>
                 <span role="cell">
                   <strong>{formatPercent(result.confidence)}</strong>

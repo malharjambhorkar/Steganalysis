@@ -1,69 +1,253 @@
-StegExpose
-==========
+# StegExpose Steganalysis Dashboard
 
-Description
------------
-StegExpose is a steganalysis tool specialized in detecting LSB (least significant bit) steganography in lossless images such as PNG and BMP. It has a command line interface and is designed to analyse images in bulk while providing reporting capabilities and customization which is comprehensible for non forensic experts. StegExpose rating algorithm is derived from an intelligent and thoroughly tested combination of pre-existing pixel based staganalysis methods including Sample Pairs by Dumitrescu (2003), RS Analysis by Fridrich (2001), Chi Square Attack by Westfeld (2000) and Primary Sets by Dumitrescu (2002). In addition to detecting the presence of steganography, StegExpose also features the quantitative steganalysis (determining the length of the hidden message). StegExpose is part of my MSc of a project at the School of Computing of the University of Kent, in Canterbury, UK.
+A full-stack steganalysis project that combines the original Java-based **StegExpose** engine with a modern **React** dashboard and a **Node.js / Express** backend.
 
-For more information, please download the research paper [here](http://arxiv.org/pdf/1410.6656v1.pdf)
+The app lets you upload images, run statistical steganalysis, and review the results through a cleaner visual interface with risk labels, derived metrics, distribution views, and PDF export.
 
+## What This Project Includes
 
-Usage
------
-*java -jar StegExpose.jar [directory] [speed] [threshold] [csv file]*
+- **Java analysis engine**: the original StegExpose detector used for image scanning
+- **Express backend**: handles uploads, creates scan jobs, runs the Java tool, and returns structured results
+- **React frontend**: displays scan output as an interactive dashboard
 
-where
+## Features
 
-*[directory]* - directory containing images to be diagnosed
+- Detect hidden payloads in PNG, BMP, and JPG images
+- Upload multiple images in one scan
+- Risk classification:
+  - `clean`
+  - `low-risk suspicious`
+  - `high-risk`
+- Visual dashboard with:
+  - summary cards
+  - score bars
+  - hidden-data histogram
+  - detector contribution chart
+  - radar-style analysis panels
+  - comparative image insights
+- Statistical outputs such as:
+  - mean
+  - variance
+  - standard deviation
+  - entropy
+  - randomness index
+- PDF report export
 
-*[speed]* - Optional. Can be set to 'default' or 'fast' (set to 'default if left blank). default mode will try and run all detectors whereas fast mode will skip the expensive detectors in case cheap detectors are able to determine if a file is clean.
+## Tech Stack
 
-*[threshold]* - Optional. The default value here is 0.2 (for both speed modes) and determines the level at which files are considered to be hiding data or not. A floating point value between 0 and 1 can be used here to update the threshold. If keeping false positives at bay is of priority, set the threshold slightly higher ~0.25. If reducing false negatives is more important, set the threshold slightly lower ~0.15
+- **Frontend**: React, Vite
+- **Backend**: Node.js, Express, Multer, CORS
+- **Analysis**: Java, `StegExpose.jar`
 
-*[csv file]* - Optional. Name of the csv (comma separated value) file that is to be generated. that If left blank, the program will simply output to the console. 
+## Important Note
 
-Example
-------
-Basic usage of Stegexpose, providing a directory of images as the only argument
+The frontend currently does **not** use `Chart.js`. The visualizations in this dashboard are implemented with React and CSS.
 
-*java -jar StegExpose.jar testFolder*
+Also, some metrics are direct scan results, while others are derived for presentation in the UI.
 
-Produce a steganalytic report in the form of a csv file named 'steganalysisOfTestFolder'
+Direct outputs from the backend / Java workflow:
 
-*java -jar StegExpose.jar testFolder default default steganalysisOfTestFolder*
+- suspicious vs clean status
+- estimated hidden data
+- scan time
+- images per second
 
-Updating the threshold and running the program in fast mode to save time.
+Derived in the frontend:
 
-*java - jar StegExpose testFolder fast 0.3*
+- detection score
+- confidence
+- entropy label
+- anomaly level
+- contribution split
+- radar values
+- estimated false positive rate
 
-Performance
------------
-The accuracy and speed of StegExpose has been tested on an image pool of 15,200 lossless images, where 5,200 of them were stego images (images with hidden data) created with the tools OpenStego, OpenPuff, SilentEye and LSB-Steganography. Embedding rates range from 2.5% to 25.3% with an average of 13.8% (secret data / cover image).
+## Project Structure
 
-###Accuracy (ROC curves)
-ROC or receiver operating characteristic curves expose the accuracy of a given signal. The curve below is used to demonstrate only the comparison between the accuracy of StegExpose's fusion techniques (standard and fast) and the individual detectors it is derived from. Please note that the accuracy of each signal is very much dependant on the nature of the stego files they were tested on and can be a lot higher or lower depending on the embedding rate and method.
-![alt text](roc.png)
-The area under the curves reveals that the standard fusion technique is the most accurate. The fast fusion technique is only slightly outperformed by standard fusion (1.6%) and RS analysis (0.2%). However, fast fusion does offer a clear advantage, as it 3.2 times faster than RS analysis and 3.5 times faster than standard fusion.
+```text
+StegExpose/
+|-- .gitignore
+|-- README.md
+|-- backend/
+|   |-- server.js
+|   |-- package.json
+|   |-- StegExpose.jar
+|   |-- commons-math3-3.1.1.jar
+|   |-- testFolder/
+|   |-- uploads/            # generated at runtime
+|   \-- scan-jobs/          # generated at runtime
+|-- frontend/
+|   |-- src/
+|   |   |-- App.jsx
+|   |   |-- App.css
+|   |   |-- main.jsx
+|   |   \-- index.css
+|   |-- public/
+|   |-- package.json
+|   \-- vite.config.js
+|-- *.java
+|-- *.class
+|-- manifest.mf
+|-- roc.png
+|-- dissertation.pdf
+\-- StegExpose analysis.ods
+```
 
-###Speed
-A 460x460 pixel image will take **1.20** seconds to process in the default mode and **0.34** seconds in fast mode. However, the fast mode should be even faster in a real world environment, where there are a lot less stego files, allowing StegExpose to skip expensive detectors more frequently. 
+## Requirements
 
+- Node.js 18+ recommended
+- npm
+- Java installed and available in `PATH`
 
-Compilation
------------
-To recompile the source code and create a new executable jar file, the following commands should do the trick.
+Check Java with:
 
-*javac -cp commons-math3-3.1.1.jar *.java*
+```cmd
+java -version
+```
 
-*jar cfm StegExpose.jar manifest.mf *.class*
+## Installation
 
-Bugs
-----
-Component detectors do not all generate results for all images. This bug is present in the reused source code listed below. This bug impacts the speed of the fast mode as well as the accuracy of both fast and standard modes of StegExpose.
+Frontend:
 
-Acknowledgements
---------
-I would like to thank Julio Hernandez-Castro for supervising this project and coming up with the idea. Also, thank you Bastien Faure and Kathryn Hempstalk for publishing your source code.
+```cmd
+cd C:\Users\mmjam\OneDrive\Documents\StegExpose\frontend
+npm install
+```
 
+Backend:
 
+```cmd
+cd C:\Users\mmjam\OneDrive\Documents\StegExpose\backend
+npm install
+```
 
+## How To Run
+
+### STEP 1 - Open terminal at project root
+
+```cmd
+cd C:\Users\mmjam\OneDrive\Documents\StegExpose
+```
+
+### STEP 2 - Start Backend
+
+```cmd
+cd backend
+node server.js
+```
+
+Expected:
+
+```text
+Server running on port 5000
+```
+
+### STEP 3 - Start Frontend
+
+Open new terminal:
+
+```cmd
+cd frontend
+npm install
+npm run dev
+```
+
+Expected:
+
+```text
+http://localhost:5173
+```
+
+## Backend API
+
+### `GET /api/health`
+
+Returns:
+
+```json
+{ "ok": true }
+```
+
+### `POST /api/scan`
+
+Uploads and scans up to 12 images.
+
+- field name: `images`
+- max size: 20 MB per file
+
+The backend:
+
+1. stores uploaded files temporarily
+2. copies them into a scan job folder
+3. runs `java -jar StegExpose.jar <job-folder>`
+4. parses the StegExpose output
+5. returns file-level results and summary data
+6. removes temporary files afterward
+
+## Detection Flow
+
+1. The frontend collects image files.
+2. Files are sent to `/api/scan`.
+3. The backend creates temporary folders in:
+   - `backend/uploads`
+   - `backend/scan-jobs`
+4. The Java analyzer is executed on the uploaded files.
+5. The output is parsed into structured results.
+6. The frontend computes extra dashboard analytics and renders the report.
+
+## Build
+
+To create the production frontend build:
+
+```cmd
+cd frontend
+npm run build
+```
+
+## Safe To Remove
+
+These are generated folders and can be removed when the app is not running:
+
+- `backend/uploads`
+- `backend/scan-jobs`
+- `backend/node_modules`
+- `frontend/node_modules`
+- `frontend/dist`
+
+Do not remove:
+
+- `backend/StegExpose.jar`
+- `backend/server.js`
+- `frontend/src/*`
+- `*.java` source files in the project root
+
+## Troubleshooting
+
+### `npm run dev` does not work from the project root
+
+Run it from:
+
+```cmd
+cd C:\Users\mmjam\OneDrive\Documents\StegExpose\frontend
+npm run dev
+```
+
+### Backend starts but scan fails
+
+Check:
+
+```cmd
+java -version
+```
+
+Also confirm:
+
+```text
+backend/StegExpose.jar
+```
+
+### Port already in use
+
+```powershell
+Get-Process node | Stop-Process -Force
+```
